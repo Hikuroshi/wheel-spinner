@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gacha Roller Soft Pink</title>
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+    <script
+      defer
+      src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"
+    ></script>
+    <style>
+      [x-cloak] {
+        display: none !important;
+      }
+      .wheel-container {
+        transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+      }
+      body {
+        background-color: #fff5f7;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen p-8 text-pink-800">
+    <header class="text-center mb-12">
+      <h1 class="text-4xl font-bold text-pink-400 drop-shadow-sm">
+        🌸 Pinky Gacha Wheel 🌸
+      </h1>
+      <p class="text-pink-400/80 mt-2">
+        Klik kiri untuk putar, klik kanan untuk edit nama
+      </p>
+    </header>
+
+    <div
+      class="mx-auto grid grid-cols-1 md:grid-cols-3 gap-8"
+      x-data="{
+        labels: ['Cowok', 'Cewek', 'Topik'],
+        rollers: [
+            { id: 1, names: ['Ali', 'Beatriz', 'Charles', 'Diya', 'Eric', 'Fatima', 'Gabriel', 'Hanna'], rotation: 0, isSpinning: false, winner: null, showSettings: false, showResult: false, rawInput: 'Ali, Beatriz, Charles, Diya, Eric, Fatima, Gabriel, Hanna' },
+            { id: 2, names: ['Opsi A', 'Opsi B', 'Opsi C'], rotation: 0, isSpinning: false, winner: null, showSettings: false, showResult: false, rawInput: 'Opsi A, Opsi B, Opsi C' },
+            { id: 3, names: ['Hadiah 1', 'Hadiah 2'], rotation: 0, isSpinning: false, winner: null, showSettings: false, showResult: false, rawInput: 'Hadiah 1, Hadiah 2' }
+        ]
+    }"
+    >
+      <template x-for="(roller, index) in rollers" :key="roller.id">
+        <div
+          class="bg-white p-6 rounded-3xl shadow-xl shadow-pink-100 border border-pink-100 flex flex-col items-center relative"
+          @contextmenu.prevent="roller.showSettings = true"
+        >
+          <div class="absolute top-4 z-10 text-3xl">⬇️</div>
+
+          <div
+            class="relative w-80 h-80 mt-6 cursor-pointer overflow-hidden rounded-full border-4 border-pink-200 shadow-inner"
+            @click="spinWheel(roller)"
+          >
+            <div
+              class="wheel-container w-full h-full relative"
+              :style="'transform: rotate(' + roller.rotation + 'deg); background: ' + getGradient(roller.names)"
+            >
+              <template x-for="(name, i) in roller.names" :key="i">
+                <div
+                  class="absolute left-1/2 top-1/2 select-none pointer-events-none font-medium text-xs tracking-wider"
+                  :style="getLabelStyle(i, roller.names.length)"
+                >
+                  <span
+                    x-text="name"
+                    class="block truncate max-w-[120px]"
+                  ></span>
+                </div>
+              </template>
+            </div>
+          </div>
+
+          <div class="mt-8 text-center">
+            <div
+              class="bg-pink-50 px-4 py-2 rounded-full text-pink-400 font-medium"
+            >
+              Total <span x-text="labels[index]"></span>:
+              <span x-text="roller.names.length"></span>
+            </div>
+          </div>
+
+          <div
+            x-show="roller.showSettings"
+            x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm"
+            @click.self="roller.showSettings = false"
+          >
+            <div class="bg-white p-6 rounded-2xl shadow-2xl w-80">
+              <h3 class="text-lg font-bold mb-4 text-pink-600">
+                Edit Nama Roller <span x-text="index + 1"></span>
+              </h3>
+              <textarea
+                x-model="roller.rawInput"
+                class="w-full h-40 p-3 border-2 border-pink-100 rounded-xl focus:ring-2 focus:ring-pink-300 focus:border-pink-300 outline-none transition-all text-sm"
+                placeholder="Pisahkan dengan koma atau baris baru..."
+              ></textarea>
+              <button
+                @click="updateNames(roller)"
+                class="w-full mt-4 bg-pink-400 hover:bg-pink-500 text-white font-bold py-2 rounded-lg transition-colors"
+              >
+                Simpan
+              </button>
+            </div>
+          </div>
+
+          <div
+            x-show="roller.showResult"
+            x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-pink-100/60 backdrop-blur-md"
+            @click.self="roller.showResult = false"
+          >
+            <div
+              class="bg-white p-8 rounded-3xl shadow-2xl text-center max-w-sm w-full border-4 border-pink-200"
+            >
+              <p
+                class="text-pink-400 font-medium uppercase tracking-widest mb-2"
+              >
+                Selamat!
+              </p>
+              <h2
+                class="text-4xl font-black text-pink-600 mb-8"
+                x-text="roller.winner"
+              ></h2>
+
+              <div class="flex flex-col gap-3">
+                <button
+                  @click="removeWinner(roller)"
+                  class="bg-pink-500 text-white font-bold py-3 rounded-xl hover:bg-pink-600 transition-all"
+                >
+                  Hapus & Tutup
+                </button>
+                <button
+                  @click="spinWheel(roller); roller.showResult = false"
+                  class="bg-pink-100 text-pink-600 font-bold py-3 rounded-xl hover:bg-pink-200 transition-all"
+                >
+                  Putar Lagi
+                </button>
+                <button
+                  @click="roller.showResult = false"
+                  class="text-pink-400 font-medium py-2"
+                >
+                  Tutup
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+
+    <script>
+      function getGradient(names) {
+        if (names.length === 0) return "#fce7f3";
+        const colors = [
+          "#ff9a9e",
+          "#fad0c4",
+          "#fbc2eb",
+          "#a1c4fd",
+          "#fda085",
+          "#f6d365",
+          "#F472B6",
+          "#FB7185",
+          "#FCA5A5",
+          "#FDBA74",
+          "#FBBF24",
+          "#A3E635",
+          "#34D399",
+          "#2DD4BF",
+          "#38BDF8",
+          "#60A5FA",
+          "#A78BFA",
+          "#C084FC",
+        ];
+        let segments = [];
+        const step = 360 / names.length;
+
+        names.forEach((_, i) => {
+          const color = colors[i % colors.length];
+          segments.push(`${color} ${i * step}deg ${(i + 1) * step}deg`);
+        });
+
+        return `conic-gradient(${segments.join(", ")})`;
+      }
+
+      function getLabelStyle(i, total) {
+        if (!total) return "";
+
+        const step = 360 / total;
+        const angle = i * step + step / 2;
+        const wheelSize = 320;
+        const r = (wheelSize / 2) * 0.68;
+
+        return `
+          transform:
+            translate(-50%, -50%)
+            rotate(${angle}deg)
+            translateY(-${r}px)
+            rotate(-90deg);
+          color: white;
+          text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+          white-space: nowrap;
+        `;
+      }
+
+      function spinWheel(roller) {
+        if (roller.isSpinning || roller.names.length === 0) return;
+
+        roller.isSpinning = true;
+        roller.winner = null;
+
+        const extraRotation = Math.floor(Math.random() * 360) + 1800;
+        roller.rotation += extraRotation;
+
+        setTimeout(() => {
+          roller.isSpinning = false;
+
+          const actualDeg = roller.rotation % 360;
+          const segmentSize = 360 / roller.names.length;
+
+          const winnerIndex = Math.floor(
+            ((360 - actualDeg) % 360) / segmentSize,
+          );
+          roller.winner = roller.names[winnerIndex < 0 ? 0 : winnerIndex];
+
+          setTimeout(() => {
+            roller.showResult = true;
+          }, 1000);
+        }, 4000);
+      }
+
+      function updateNames(roller) {
+        const newNames = roller.rawInput
+          .split(/[\n,]+/)
+          .map((n) => n.trim())
+          .filter((n) => n !== "");
+        if (newNames.length > 0) {
+          roller.names = newNames;
+          roller.rotation = 0;
+        }
+        roller.showSettings = false;
+      }
+
+      function removeWinner(roller) {
+        roller.names = roller.names.filter((n) => n !== roller.winner);
+        roller.rawInput = roller.names.join(", ");
+        roller.showResult = false;
+      }
+    </script>
+  </body>
+</html>
